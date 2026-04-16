@@ -1,0 +1,40 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./pixelmon.db"
+}
+
+model User {
+  id               String    @id
+  role             String    @default("SOLOQ") 
+  lastRequestDate  DateTime? 
+  
+  pedidosFeitos    Request[] @relation("PedidosFeitos")
+  pedidosBreedados Request[] @relation("PedidosBreedados")
+}
+
+model PokemonCatalog {
+  name        String  @id 
+  hasHa       Boolean @default(false) 
+  isAvailable Boolean @default(true)  
+}
+
+model Request {
+  id          Int       @id @default(autoincrement())
+  pokemon     String    
+  isHa        Boolean   @default(false)
+  status      String    @default("PENDENTE") 
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  requesterId String
+  requester   User      @relation("PedidosFeitos", fields: [requesterId], references: [id])
+
+  breederId   String?
+  breeder     User?     @relation("PedidosBreedados", fields: [breederId], references: [id])
+}
